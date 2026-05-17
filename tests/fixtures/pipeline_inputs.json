@@ -1,0 +1,18 @@
+{
+  "asOf": "2025Q2",
+  "target": { "address": "桃園市龜山區樂善二路503號", "lat": 25.0586, "lng": 121.3636 },
+  "population": [
+    { "village": "樂善里", "households": 3200, "population": 11800,
+      "ageBuckets": { "0-14": 1270, "15-19": 610, "20-44": 3960, "45-64": 2640, "65+": 1060 },
+      "femaleAge20_44": 1900 }
+  ],
+  "births2025Q2": 405,
+  "highIncomeRatio": 0.28,
+  "facilities": [
+    { "code":"3501012345", "name":"健安家醫科診所",   "lat":25.0590, "lng":121.3638, "specialties":["家醫科"],         "quarterlyNhiClaim": 8000000, "googleRating":4.3, "googleReviewCount":87 },
+    { "code":"3501099999", "name":"美貝兒婦產科",   "lat":25.0610, "lng":121.3650, "specialties":["婦產科","婦科"], "quarterlyNhiClaim": 9500000, "googleRating":4.7, "googleReviewCount":152 },
+    { "code":"3501088888", "name":"心晴身心診所",   "lat":25.0780, "lng":121.3750, "specialties":["精神科"],         "quarterlyNhiClaim": 5500000, "googleRating":4.5, "googleReviewCount":68  }
+  ],
+  "transit": { "A8": 2587000, "A9": 2380000 },
+  "previousQuarter": null
+}
