@@ -4,3 +4,4 @@ data/telecom/
 .env
 *.log
 .DS_Store
+_stash/
