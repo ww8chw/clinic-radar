@@ -1,0 +1,25 @@
+{
+  "places": [
+    {
+      "id": "ChIJabc123",
+      "displayName": { "text": "健安家醫科診所" },
+      "formattedAddress": "桃園市龜山區樂善二路488號",
+      "location": { "latitude": 25.0590, "longitude": 121.3638 },
+      "rating": 4.3,
+      "userRatingCount": 87,
+      "types": ["doctor","health"],
+      "primaryType": "doctor",
+      "businessStatus": "OPERATIONAL"
+    },
+    {
+      "id": "ChIJdef456",
+      "displayName": { "text": "美貝兒婦產科" },
+      "formattedAddress": "桃園市龜山區文化二路100號",
+      "location": { "latitude": 25.0610, "longitude": 121.3650 },
+      "rating": 4.7,
+      "userRatingCount": 152,
+      "types": ["doctor"],
+      "businessStatus": "OPERATIONAL"
+    }
+  ]
+}
