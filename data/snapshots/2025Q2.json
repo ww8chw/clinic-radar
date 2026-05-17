@@ -1,0 +1,158 @@
+{
+  "asOf": "2025Q2",
+  "generatedAt": "2026-05-17T04:50:59.790Z",
+  "target": {
+    "address": "桃園市龜山區樂善二路503號",
+    "lat": 25.0586,
+    "lng": 121.3636
+  },
+  "populationAggregate": {
+    "populationByAge": {
+      "0-14": 1270,
+      "15-19": 610,
+      "20-44": 3960,
+      "45-64": 2640,
+      "65+": 1060
+    },
+    "femalePopulationByAge": {
+      "20-44": 1900
+    }
+  },
+  "transit": {
+    "A8": 2587000,
+    "A9": 2380000
+  },
+  "specialties": {
+    "family_medicine": {
+      "radiusKm": 1,
+      "competitors": [
+        {
+          "code": "3501012345",
+          "name": "健安家醫科診所",
+          "lat": 25.059,
+          "lng": 121.3638,
+          "specialties": [
+            "家醫科"
+          ],
+          "quarterlyNhiClaim": 8000000,
+          "googleRating": 4.3,
+          "googleReviewCount": 87,
+          "distanceKm": 0.04882765087404778
+        }
+      ],
+      "tam": 5724,
+      "marketShare": 0.4117647058823529,
+      "ownStrength": 3360104.7479999997,
+      "patients": 2356.9411764705883,
+      "revenue": {
+        "nhi": 989915.2941176471,
+        "selfPay": 707082.3529411765,
+        "total": 1696997.6470588236
+      },
+      "fitScore": 79.467,
+      "light": "green",
+      "breakdown": {
+        "tamNormalized": 1,
+        "competitionSaturation": 0.1,
+        "purchasingPower": 0.6,
+        "transitAccess": 0.4967,
+        "trendMomentum": 0.5
+      }
+    },
+    "obstetrics": {
+      "radiusKm": 3,
+      "competitors": [
+        {
+          "code": "3501099999",
+          "name": "美貝兒婦產科",
+          "lat": 25.061,
+          "lng": 121.365,
+          "specialties": [
+            "婦產科",
+            "婦科"
+          ],
+          "quarterlyNhiClaim": 9500000,
+          "googleRating": 4.7,
+          "googleReviewCount": 152,
+          "distanceKm": 0.30183562093962907
+        }
+      ],
+      "tam": 2810,
+      "marketShare": 0.4117647058823529,
+      "ownStrength": 3990200.0319999997,
+      "patients": 1157.0588235294117,
+      "revenue": {
+        "nhi": 786800,
+        "selfPay": 867794.1176470587,
+        "total": 1654594.1176470588
+      },
+      "fitScore": 64.13700000000001,
+      "light": "yellow",
+      "breakdown": {
+        "tamNormalized": 0.562,
+        "competitionSaturation": 0.1,
+        "purchasingPower": 0.6,
+        "transitAccess": 0.4967,
+        "trendMomentum": 0.5
+      }
+    },
+    "psychiatry": {
+      "radiusKm": 3,
+      "competitors": [
+        {
+          "code": "3501088888",
+          "name": "心晴身心診所",
+          "lat": 25.078,
+          "lng": 121.375,
+          "specialties": [
+            "精神科"
+          ],
+          "quarterlyNhiClaim": 5500000,
+          "googleRating": 4.5,
+          "googleReviewCount": 68,
+          "distanceKm": 2.4437334677059366
+        }
+      ],
+      "tam": 670.25,
+      "marketShare": 0.41176470588235287,
+      "ownStrength": 2310085.6799999997,
+      "patients": 275.985294117647,
+      "revenue": {
+        "nhi": 262186.02941176464,
+        "selfPay": 220788.23529411762,
+        "total": 482974.2647058823
+      },
+      "fitScore": 49.15875,
+      "light": "red",
+      "breakdown": {
+        "tamNormalized": 0.13405,
+        "competitionSaturation": 0.1,
+        "purchasingPower": 0.6,
+        "transitAccess": 0.4967,
+        "trendMomentum": 0.5
+      }
+    },
+    "health_screening": {
+      "radiusKm": 10,
+      "competitors": [],
+      "tam": 35.4816,
+      "marketShare": 1,
+      "ownStrength": 0,
+      "patients": 35.4816,
+      "revenue": {
+        "nhi": 0,
+        "selfPay": 532224,
+        "total": 532224
+      },
+      "fitScore": 47.2153712,
+      "light": "red",
+      "breakdown": {
+        "tamNormalized": 0.00709632,
+        "competitionSaturation": 0,
+        "purchasingPower": 0.6,
+        "transitAccess": 0.4967,
+        "trendMomentum": 0.5
+      }
+    }
+  }
+}

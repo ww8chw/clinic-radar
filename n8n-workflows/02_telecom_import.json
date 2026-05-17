@@ -1,0 +1,61 @@
+{
+  "name": "Clinic Radar — Telecom Import",
+  "nodes": [
+    {
+      "parameters": {
+        "event": "fileCreated",
+        "options": {},
+        "folderToWatch": "REPLACE_WITH_DRIVE_FOLDER_ID"
+      },
+      "id": "drive_trigger",
+      "name": "Drive Trigger",
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": "={{ $json.id }}"
+      },
+      "id": "download_csv",
+      "name": "Download CSV",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [400, 300]
+    },
+    {
+      "parameters": {
+        "language": "javaScript",
+        "jsCode": "// Paste bundle.js then orchestrate (see _notes).\nconst csv = Buffer.from($binary.data.data, 'base64').toString('utf-8');\nconst rows = parseTelecom(csv);\n// Aggregate by 4 service radii from the target point\nconst center = { lat: 25.0586, lng: 121.3636 };\nconst result = {\n  baselineMonth: rows[0]?.yearMonth ?? null,\n  byRadius: {\n    '1km':  aggregateByRadius(rows, center, 1),\n    '3km':  aggregateByRadius(rows, center, 3),\n    '10km': aggregateByRadius(rows, center, 10),\n  }\n};\nreturn [{ json: result }];"
+      },
+      "id": "parse_telecom",
+      "name": "Parse Telecom",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [600, 300]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": { "__rl": true, "value": "REPLACE_WITH_TELECOM_SHEET_ID", "mode": "id" },
+        "sheetName": { "__rl": true, "value": "telecom_baseline", "mode": "list" },
+        "columns": { "mappingMode": "autoMapInputData" }
+      },
+      "id": "to_sheets",
+      "name": "Write to Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.4,
+      "position": [800, 300]
+    }
+  ],
+  "connections": {
+    "Drive Trigger":   { "main": [[{ "node": "Download CSV", "type": "main", "index": 0 }]] },
+    "Download CSV":    { "main": [[{ "node": "Parse Telecom", "type": "main", "index": 0 }]] },
+    "Parse Telecom":   { "main": [[{ "node": "Write to Sheets", "type": "main", "index": 0 }]] }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "_notes": "Telecom CSV from carrier (中華電信/遠傳/台哥大) drop into Drive folder REPLACE_WITH_DRIVE_FOLDER_ID. Paste bundle.js into Parse Telecom Code node. Note: telecom.js scraper still needs implementation (Phase 5.2a, see TODO in src/scrapers/telecom.js)."
+}

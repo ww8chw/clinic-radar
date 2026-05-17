@@ -1,0 +1,36 @@
+name: Build dist
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'data/snapshots/**'
+      - 'src/**'
+      - 'package*.json'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm ci
+      - name: Render latest snapshot to dist/
+        run: |
+          LATEST=$(ls -t data/snapshots/*.json 2>/dev/null | head -1)
+          if [ -z "$LATEST" ]; then
+            echo "No snapshot found; skipping render."
+            exit 0
+          fi
+          echo "Rendering $LATEST"
+          mkdir -p dist
+          node src/renderer/render.js "$LATEST" dist
+      - uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "chore: rebuild dist for latest snapshot"
+          file_pattern: "dist/**"

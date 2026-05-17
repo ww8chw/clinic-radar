@@ -1,0 +1,32 @@
+{
+  "name": "Clinic Radar — Alert on Failure",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "error_trigger",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "sendTo": "ww8chw@gmail.com",
+        "subject": "=Clinic Radar workflow failure: {{ $json.execution.lastNodeExecuted }}",
+        "message": "=Workflow {{ $json.workflow.name }} ({{ $json.workflow.id }}) failed.\n\nExecution: {{ $json.execution.url }}\nLast node: {{ $json.execution.lastNodeExecuted }}\nError: {{ $json.execution.error.message }}\nStack: {{ $json.execution.error.stack }}\n\nTimestamp: {{ $now.toISO() }}"
+      },
+      "id": "send_email",
+      "name": "Send Email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [500, 300]
+    }
+  ],
+  "connections": {
+    "Error Trigger": { "main": [[{ "node": "Send Email", "type": "main", "index": 0 }]] }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "_notes": "Set this as the error workflow for `01_quarterly_main` and `02_telecom_import`. Workflow Settings → Error workflow → choose `Clinic Radar — Alert on Failure`."
+}

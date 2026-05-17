@@ -1,0 +1,158 @@
+{
+  "name": "Clinic Radar — Quarterly Main",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            { "field": "cronExpression", "expression": "0 2 1 1,4,7,10 *" }
+          ]
+        }
+      },
+      "id": "trigger",
+      "name": "Quarterly Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "url": "REPLACE_WITH_MOI_POPULATION_CSV_URL",
+        "options": { "response": { "response": { "responseFormat": "text" } } }
+      },
+      "id": "fetch_moi",
+      "name": "Fetch MOI Population",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [400, 200]
+    },
+    {
+      "parameters": {
+        "url": "REPLACE_WITH_NHI_FACILITIES_CSV_URL",
+        "options": { "response": { "response": { "responseFormat": "text" } } }
+      },
+      "id": "fetch_nhi_fac",
+      "name": "Fetch NHI Facilities",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [400, 280]
+    },
+    {
+      "parameters": {
+        "url": "REPLACE_WITH_NHI_CLAIMS_CSV_URL",
+        "options": { "response": { "response": { "responseFormat": "text" } } }
+      },
+      "id": "fetch_nhi_claims",
+      "name": "Fetch NHI Claims",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [400, 360]
+    },
+    {
+      "parameters": {
+        "url": "REPLACE_WITH_TYCG_BIRTHS_CSV_URL",
+        "options": { "response": { "response": { "responseFormat": "text" } } }
+      },
+      "id": "fetch_births",
+      "name": "Fetch Taoyuan Births",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [400, 440]
+    },
+    {
+      "parameters": {
+        "url": "REPLACE_WITH_AIRPORT_MRT_CSV_URL",
+        "options": { "response": { "response": { "responseFormat": "text" } } }
+      },
+      "id": "fetch_mrt",
+      "name": "Fetch Airport MRT",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [400, 520]
+    },
+    {
+      "parameters": {
+        "url": "https://places.googleapis.com/v1/places:searchNearby",
+        "method": "POST",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-Goog-Api-Key", "value": "={{ $env.GOOGLE_PLACES_API_KEY }}" },
+            { "name": "X-Goog-FieldMask", "value": "places.id,places.displayName,places.location,places.rating,places.userRatingCount,places.types,places.primaryType,places.businessStatus,places.formattedAddress" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"includedTypes\": [\"doctor\"],\n  \"maxResultCount\": 20,\n  \"locationRestriction\": {\n    \"circle\": {\n      \"center\": {\"latitude\": 25.0586, \"longitude\": 121.3636},\n      \"radius\": 3000\n    }\n  }\n}"
+      },
+      "id": "fetch_places",
+      "name": "Fetch Google Places",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [400, 600]
+    },
+    {
+      "parameters": {
+        "language": "javaScript",
+        "jsCode": "// === STEP 1: paste contents of n8n-workflows/code-snippets/bundle.js here ===\n// (Regenerate via: node scripts/bundle-for-n8n.js)\n\n// === STEP 2: orchestration ===\nconst moiCsv    = $('Fetch MOI Population').first().json.data ?? $('Fetch MOI Population').first().json;\nconst nhiFacCsv = $('Fetch NHI Facilities').first().json.data ?? $('Fetch NHI Facilities').first().json;\nconst nhiClaCsv = $('Fetch NHI Claims').first().json.data ?? $('Fetch NHI Claims').first().json;\nconst birthsCsv = $('Fetch Taoyuan Births').first().json.data ?? $('Fetch Taoyuan Births').first().json;\nconst mrtCsv    = $('Fetch Airport MRT').first().json.data ?? $('Fetch Airport MRT').first().json;\nconst placesJson= $('Fetch Google Places').first().json;\n\nconst quarterTag = (() => {\n  const d = new Date();\n  return `${d.getFullYear()}Q${Math.floor(d.getMonth()/3)+1}`;\n})();\n\n// Note: scrapers use csv-parse which is NOT available in n8n Code node.\n// Replace with: const records = require('csv-parse/sync').parse(...); OR pre-parse in HTTP nodes.\n// For MVP, use a simple comma split or invoke external script.\n// TODO: switch CSV parser strategy before first production run.\n\nconst pop  = parseMoiPopulation(moiCsv);\nconst fac  = parseNhiFacilities(nhiFacCsv);\nconst claims = aggregateQuarter(parseNhiClaims(nhiClaCsv));\nconst births = quarterBirths(parseTycgBirths(birthsCsv), '龜山區', quarterTag);\nconst mrtRows = parseAirportMrt(mrtCsv);\nconst a8 = quarterStationFlow(mrtRows, 'A8 長庚醫院', quarterTag).total;\nconst a9 = quarterStationFlow(mrtRows, 'A9 林口', quarterTag).total;\nconst places = parseGooglePlaces(placesJson);\n\n// Merge NHI claims into facilities array, then merge Google ratings\nconst facWithClaims = fac.map(f => ({ ...f, quarterlyNhiClaim: claims[f.code]?.quarterlyNhiClaim ?? 0 }));\nconst merged = mergeWithNhi(places, facWithClaims).map(p => ({\n  ...p,\n  specialties: facWithClaims.find(f => f.name === p.name)?.specialties ?? [],\n}));\n\nconst inputs = {\n  asOf: quarterTag,\n  target: { address: '桃園市龜山區樂善二路503號', lat: 25.0586, lng: 121.3636 },\n  population: pop.map(r => ({\n    village: r.village,\n    households: r.households,\n    population: r.population,\n    ageBuckets: aggregateByAgeBuckets(r),\n    femaleAge20_44: 0  // TODO: source from MOI gender breakdown when available\n  })),\n  births2025Q2: births,\n  highIncomeRatio: 0.28,  // TODO: derive from DGBAS household income\n  facilities: merged,\n  transit: { A8: a8, A9: a9 },\n  previousQuarter: null  // TODO: load from Sheets history\n};\n\nconst result = runPipeline(inputs);\nreturn [{ json: result }];"
+      },
+      "id": "calc",
+      "name": "Calculate Pipeline",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [700, 400]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": { "__rl": true, "value": "REPLACE_WITH_GOOGLE_SHEET_ID", "mode": "id" },
+        "sheetName": { "__rl": true, "value": "snapshots", "mode": "list" },
+        "columns": {
+          "mappingMode": "autoMapInputData"
+        }
+      },
+      "id": "append_sheets",
+      "name": "Append Snapshot to Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.4,
+      "position": [950, 400]
+    },
+    {
+      "parameters": {
+        "language": "javaScript",
+        "jsCode": "// Push snapshot JSON to GitHub via Contents API (PUT /repos/{owner}/{repo}/contents/{path}).\n// Required credentials in n8n: GitHub PAT with `repo` scope, exposed as $env.GITHUB_PAT.\n// Configure owner/repo in env: GITHUB_OWNER, GITHUB_REPO.\nconst payload = $json;\nconst quarter = payload.asOf;\nconst path = `data/snapshots/${quarter}.json`;\nconst body = Buffer.from(JSON.stringify(payload, null, 2)).toString('base64');\n\nconst owner = $env.GITHUB_OWNER || 'REPLACE_OWNER';\nconst repo  = $env.GITHUB_REPO  || 'clinic-radar';\nconst pat   = $env.GITHUB_PAT;\n\n// First, try to GET to see if file exists (for sha)\nconst getRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}`, {\n  headers: { Authorization: `Bearer ${pat}`, 'User-Agent': 'clinic-radar-n8n' }\n});\nlet sha = null;\nif (getRes.ok) {\n  const existing = await getRes.json();\n  sha = existing.sha;\n}\n\nconst putRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}`, {\n  method: 'PUT',\n  headers: { Authorization: `Bearer ${pat}`, 'User-Agent': 'clinic-radar-n8n', 'Content-Type': 'application/json' },\n  body: JSON.stringify({\n    message: `chore: snapshot ${quarter}`,\n    content: body,\n    ...(sha ? { sha } : {})\n  })\n});\nif (!putRes.ok) {\n  const err = await putRes.text();\n  throw new Error(`GitHub PUT failed: ${putRes.status} ${err}`);\n}\nreturn [{ json: { pushed: true, quarter, path } }];"
+      },
+      "id": "push_github",
+      "name": "Push Snapshot to GitHub",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1200, 400]
+    }
+  ],
+  "connections": {
+    "Quarterly Trigger": {
+      "main": [[
+        { "node": "Fetch MOI Population", "type": "main", "index": 0 },
+        { "node": "Fetch NHI Facilities", "type": "main", "index": 0 },
+        { "node": "Fetch NHI Claims", "type": "main", "index": 0 },
+        { "node": "Fetch Taoyuan Births", "type": "main", "index": 0 },
+        { "node": "Fetch Airport MRT", "type": "main", "index": 0 },
+        { "node": "Fetch Google Places", "type": "main", "index": 0 }
+      ]]
+    },
+    "Fetch MOI Population":  { "main": [[{ "node": "Calculate Pipeline", "type": "main", "index": 0 }]] },
+    "Fetch NHI Facilities":  { "main": [[{ "node": "Calculate Pipeline", "type": "main", "index": 0 }]] },
+    "Fetch NHI Claims":      { "main": [[{ "node": "Calculate Pipeline", "type": "main", "index": 0 }]] },
+    "Fetch Taoyuan Births":  { "main": [[{ "node": "Calculate Pipeline", "type": "main", "index": 0 }]] },
+    "Fetch Airport MRT":     { "main": [[{ "node": "Calculate Pipeline", "type": "main", "index": 0 }]] },
+    "Fetch Google Places":   { "main": [[{ "node": "Calculate Pipeline", "type": "main", "index": 0 }]] },
+    "Calculate Pipeline":    { "main": [[
+      { "node": "Append Snapshot to Sheets", "type": "main", "index": 0 },
+      { "node": "Push Snapshot to GitHub", "type": "main", "index": 0 }
+    ]] }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "_notes": "BEFORE IMPORTING TO n8n: (1) Generate bundle: `node scripts/bundle-for-n8n.js`, (2) Paste bundle.js content at top of Calculate Pipeline node, (3) Replace REPLACE_WITH_* URLs with real data.gov.tw resource URLs, (4) Configure Google Sheets credential + sheet ID, (5) Set env vars: GOOGLE_PLACES_API_KEY, GITHUB_PAT, GITHUB_OWNER, GITHUB_REPO."
+}
