@@ -1,0 +1,20 @@
+{
+  "name": "clinic-radar",
+  "version": "0.1.0",
+  "description": "桃園市龜山區樂善二路503號 診所選址季更新儀表板",
+  "type": "module",
+  "scripts": {
+    "test": "node --experimental-vm-modules node_modules/.bin/jest",
+    "pipeline": "node src/pipeline.js",
+    "render": "node src/renderer/render.js"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "mustache": "^4.2.0",
+    "csv-parse": "^5.5.6",
+    "node-fetch": "^3.3.2"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0"
+  }
+}
