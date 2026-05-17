@@ -1,4 +1,5 @@
 import { parse } from 'csv-parse/sync';
+import { isInQuarter } from './_quarter.js';
 
 export function parseTycgBirths(csvText) {
   const records = parse(csvText, { columns: true, skip_empty_lines: true });
@@ -9,20 +10,8 @@ export function parseTycgBirths(csvText) {
   }));
 }
 
-const Q_MONTHS = {
-  Q1: ['01','02','03'],
-  Q2: ['04','05','06'],
-  Q3: ['07','08','09'],
-  Q4: ['10','11','12'],
-};
-
 export function quarterBirths(rows, district, quarterTag) {
-  // quarterTag 形如 "2025Q2"
-  const [year, q] = quarterTag.split('Q');
-  const months = Q_MONTHS['Q'+q];
   return rows
-    .filter(r => r.district === district
-      && r.yearMonth.startsWith(year)
-      && months.includes(r.yearMonth.slice(4)))
+    .filter(r => r.district === district && isInQuarter(r.yearMonth, quarterTag))
     .reduce((s, r) => s + r.births, 0);
 }

@@ -1,6 +1,5 @@
 import { parse } from 'csv-parse/sync';
-
-const Q_MONTHS = { Q1:['01','02','03'], Q2:['04','05','06'], Q3:['07','08','09'], Q4:['10','11','12'] };
+import { isInQuarter } from './_quarter.js';
 
 export function parseAirportMrt(csvText) {
   const records = parse(csvText, { columns: true, skip_empty_lines: true });
@@ -13,11 +12,9 @@ export function parseAirportMrt(csvText) {
 }
 
 export function quarterStationFlow(rows, station, quarterTag) {
-  const [year, q] = quarterTag.split('Q');
-  const months = Q_MONTHS['Q'+q];
   let entries = 0, exits = 0;
   for (const r of rows) {
-    if (r.station === station && r.yearMonth.startsWith(year) && months.includes(r.yearMonth.slice(4))) {
+    if (r.station === station && isInQuarter(r.yearMonth, quarterTag)) {
       entries += r.entries; exits += r.exits;
     }
   }
