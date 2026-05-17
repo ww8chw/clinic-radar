@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>診所選址 · {{target.address}}</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body>
+<header>
+  <h1>診所選址季度體檢報告</h1>
+  <p class="meta">{{target.address}} · 最後更新 <strong>{{asOf}}</strong></p>
+</header>
+
+<section class="overview">
+  <h2>四科適配燈號</h2>
+  <div class="cards">
+    {{#specialtyCards}}
+    <div class="card light-{{light}}">
+      <div class="name">{{label}}</div>
+      <div class="score">{{fitScore}}</div>
+      <div class="rev">NT$ {{revenueDisplay}}/季</div>
+    </div>
+    {{/specialtyCards}}
+  </div>
+</section>
+
+<section>
+  <h2>地圖視圖</h2>
+  <div id="map" style="height:480px;"></div>
+</section>
+
+<section>
+  <h2>各科詳情</h2>
+  {{#specialtyDetails}}
+  <details>
+    <summary>{{label}} · 分數 {{fitScore}} · 季營收 NT$ {{revenueDisplay}}</summary>
+    <pre>{{detailJson}}</pre>
+  </details>
+  {{/specialtyDetails}}
+</section>
+
+<footer>
+  <p>產生時間 {{generatedAt}} · 方法論詳見 <a href="about.html">about.html</a></p>
+</footer>
+
+<script id="payload" type="application/json">{{{rawJson}}}</script>
+<script src="assets/app.js"></script>
+</body>
+</html>
