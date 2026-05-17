@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>診所選址 · 桃園市龜山區樂善二路503號</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body>
+<header>
+  <h1>診所選址季度體檢報告</h1>
+  <p class="meta">桃園市龜山區樂善二路503號 · 最後更新 <strong>2025Q2</strong></p>
+</header>
+
+<section class="overview">
+  <h2>四科適配燈號</h2>
+  <div class="cards">
+    <div class="card light-green">
+      <div class="name">家醫科</div>
+      <div class="score">79</div>
+      <div class="rev">NT$ 1.70百萬/季</div>
+    </div>
+    <div class="card light-yellow">
+      <div class="name">婦產科</div>
+      <div class="score">64</div>
+      <div class="rev">NT$ 1.65百萬/季</div>
+    </div>
+    <div class="card light-red">
+      <div class="name">精神科</div>
+      <div class="score">49</div>
+      <div class="rev">NT$ 48萬/季</div>
+    </div>
+    <div class="card light-red">
+      <div class="name">高端健檢</div>
+      <div class="score">47</div>
+      <div class="rev">NT$ 53萬/季</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>地圖視圖</h2>
+  <div id="map" style="height:480px;"></div>
+</section>
+
+<section>
+  <h2>各科詳情</h2>
+  <details>
+    <summary>家醫科 · 分數 79 · 季營收 NT$ 1.70百萬</summary>
+    <pre>{
+  &quot;radiusKm&quot;: 1,
+  &quot;competitors&quot;: [
+    {
+      &quot;code&quot;: &quot;3501012345&quot;,
+      &quot;name&quot;: &quot;健安家醫科診所&quot;,
+      &quot;lat&quot;: 25.059,
+      &quot;lng&quot;: 121.3638,
+      &quot;specialties&quot;: [
+        &quot;家醫科&quot;
+      ],
+      &quot;quarterlyNhiClaim&quot;: 8000000,
+      &quot;googleRating&quot;: 4.3,
+      &quot;googleReviewCount&quot;: 87,
+      &quot;distanceKm&quot;: 0.04882765087404778
+    }
+  ],
+  &quot;tam&quot;: 5724,
+  &quot;marketShare&quot;: 0.4117647058823529,
+  &quot;ownStrength&quot;: 3360104.7479999997,
+  &quot;patients&quot;: 2356.9411764705883,
+  &quot;revenue&quot;: {
+    &quot;nhi&quot;: 989915.2941176471,
+    &quot;selfPay&quot;: 707082.3529411765,
+    &quot;total&quot;: 1696997.6470588236
+  },
+  &quot;fitScore&quot;: 79.467,
+  &quot;light&quot;: &quot;green&quot;,
+  &quot;breakdown&quot;: {
+    &quot;tamNormalized&quot;: 1,
+    &quot;competitionSaturation&quot;: 0.1,
+    &quot;purchasingPower&quot;: 0.6,
+    &quot;transitAccess&quot;: 0.4967,
+    &quot;trendMomentum&quot;: 0.5
+  }
+}</pre>
+  </details>
+  <details>
+    <summary>婦產科 · 分數 64 · 季營收 NT$ 1.65百萬</summary>
+    <pre>{
+  &quot;radiusKm&quot;: 3,
+  &quot;competitors&quot;: [
+    {
+      &quot;code&quot;: &quot;3501099999&quot;,
+      &quot;name&quot;: &quot;美貝兒婦產科&quot;,
+      &quot;lat&quot;: 25.061,
+      &quot;lng&quot;: 121.365,
+      &quot;specialties&quot;: [
+        &quot;婦產科&quot;,
+        &quot;婦科&quot;
+      ],
+      &quot;quarterlyNhiClaim&quot;: 9500000,
+      &quot;googleRating&quot;: 4.7,
+      &quot;googleReviewCount&quot;: 152,
+      &quot;distanceKm&quot;: 0.30183562093962907
+    }
+  ],
+  &quot;tam&quot;: 2810,
+  &quot;marketShare&quot;: 0.4117647058823529,
+  &quot;ownStrength&quot;: 3990200.0319999997,
+  &quot;patients&quot;: 1157.0588235294117,
+  &quot;revenue&quot;: {
+    &quot;nhi&quot;: 786800,
+    &quot;selfPay&quot;: 867794.1176470587,
+    &quot;total&quot;: 1654594.1176470588
+  },
+  &quot;fitScore&quot;: 64.13700000000001,
+  &quot;light&quot;: &quot;yellow&quot;,
+  &quot;breakdown&quot;: {
+    &quot;tamNormalized&quot;: 0.562,
+    &quot;competitionSaturation&quot;: 0.1,
+    &quot;purchasingPower&quot;: 0.6,
+    &quot;transitAccess&quot;: 0.4967,
+    &quot;trendMomentum&quot;: 0.5
+  }
+}</pre>
+  </details>
+  <details>
+    <summary>精神科 · 分數 49 · 季營收 NT$ 48萬</summary>
+    <pre>{
+  &quot;radiusKm&quot;: 3,
+  &quot;competitors&quot;: [
+    {
+      &quot;code&quot;: &quot;3501088888&quot;,
+      &quot;name&quot;: &quot;心晴身心診所&quot;,
+      &quot;lat&quot;: 25.078,
+      &quot;lng&quot;: 121.375,
+      &quot;specialties&quot;: [
+        &quot;精神科&quot;
+      ],
+      &quot;quarterlyNhiClaim&quot;: 5500000,
+      &quot;googleRating&quot;: 4.5,
+      &quot;googleReviewCount&quot;: 68,
+      &quot;distanceKm&quot;: 2.4437334677059366
+    }
+  ],
+  &quot;tam&quot;: 670.25,
+  &quot;marketShare&quot;: 0.41176470588235287,
+  &quot;ownStrength&quot;: 2310085.6799999997,
+  &quot;patients&quot;: 275.985294117647,
+  &quot;revenue&quot;: {
+    &quot;nhi&quot;: 262186.02941176464,
+    &quot;selfPay&quot;: 220788.23529411762,
+    &quot;total&quot;: 482974.2647058823
+  },
+  &quot;fitScore&quot;: 49.15875,
+  &quot;light&quot;: &quot;red&quot;,
+  &quot;breakdown&quot;: {
+    &quot;tamNormalized&quot;: 0.13405,
+    &quot;competitionSaturation&quot;: 0.1,
+    &quot;purchasingPower&quot;: 0.6,
+    &quot;transitAccess&quot;: 0.4967,
+    &quot;trendMomentum&quot;: 0.5
+  }
+}</pre>
+  </details>
+  <details>
+    <summary>高端健檢 · 分數 47 · 季營收 NT$ 53萬</summary>
+    <pre>{
+  &quot;radiusKm&quot;: 10,
+  &quot;competitors&quot;: [],
+  &quot;tam&quot;: 35.4816,
+  &quot;marketShare&quot;: 1,
+  &quot;ownStrength&quot;: 0,
+  &quot;patients&quot;: 35.4816,
+  &quot;revenue&quot;: {
+    &quot;nhi&quot;: 0,
+    &quot;selfPay&quot;: 532224,
+    &quot;total&quot;: 532224
+  },
+  &quot;fitScore&quot;: 47.2153712,
+  &quot;light&quot;: &quot;red&quot;,
+  &quot;breakdown&quot;: {
+    &quot;tamNormalized&quot;: 0.00709632,
+    &quot;competitionSaturation&quot;: 0,
+    &quot;purchasingPower&quot;: 0.6,
+    &quot;transitAccess&quot;: 0.4967,
+    &quot;trendMomentum&quot;: 0.5
+  }
+}</pre>
+  </details>
+</section>
+
+<footer>
+  <p>產生時間 2026-05-17T04:50:59.790Z · 方法論詳見 <a href="about.html">about.html</a></p>
+</footer>
+
+<script id="payload" type="application/json">{"asOf":"2025Q2","generatedAt":"2026-05-17T04:50:59.790Z","target":{"address":"桃園市龜山區樂善二路503號","lat":25.0586,"lng":121.3636},"populationAggregate":{"populationByAge":{"0-14":1270,"15-19":610,"20-44":3960,"45-64":2640,"65+":1060},"femalePopulationByAge":{"20-44":1900}},"transit":{"A8":2587000,"A9":2380000},"specialties":{"family_medicine":{"radiusKm":1,"competitors":[{"code":"3501012345","name":"健安家醫科診所","lat":25.059,"lng":121.3638,"specialties":["家醫科"],"quarterlyNhiClaim":8000000,"googleRating":4.3,"googleReviewCount":87,"distanceKm":0.04882765087404778}],"tam":5724,"marketShare":0.4117647058823529,"ownStrength":3360104.7479999997,"patients":2356.9411764705883,"revenue":{"nhi":989915.2941176471,"selfPay":707082.3529411765,"total":1696997.6470588236},"fitScore":79.467,"light":"green","breakdown":{"tamNormalized":1,"competitionSaturation":0.1,"purchasingPower":0.6,"transitAccess":0.4967,"trendMomentum":0.5}},"obstetrics":{"radiusKm":3,"competitors":[{"code":"3501099999","name":"美貝兒婦產科","lat":25.061,"lng":121.365,"specialties":["婦產科","婦科"],"quarterlyNhiClaim":9500000,"googleRating":4.7,"googleReviewCount":152,"distanceKm":0.30183562093962907}],"tam":2810,"marketShare":0.4117647058823529,"ownStrength":3990200.0319999997,"patients":1157.0588235294117,"revenue":{"nhi":786800,"selfPay":867794.1176470587,"total":1654594.1176470588},"fitScore":64.13700000000001,"light":"yellow","breakdown":{"tamNormalized":0.562,"competitionSaturation":0.1,"purchasingPower":0.6,"transitAccess":0.4967,"trendMomentum":0.5}},"psychiatry":{"radiusKm":3,"competitors":[{"code":"3501088888","name":"心晴身心診所","lat":25.078,"lng":121.375,"specialties":["精神科"],"quarterlyNhiClaim":5500000,"googleRating":4.5,"googleReviewCount":68,"distanceKm":2.4437334677059366}],"tam":670.25,"marketShare":0.41176470588235287,"ownStrength":2310085.6799999997,"patients":275.985294117647,"revenue":{"nhi":262186.02941176464,"selfPay":220788.23529411762,"total":482974.2647058823},"fitScore":49.15875,"light":"red","breakdown":{"tamNormalized":0.13405,"competitionSaturation":0.1,"purchasingPower":0.6,"transitAccess":0.4967,"trendMomentum":0.5}},"health_screening":{"radiusKm":10,"competitors":[],"tam":35.4816,"marketShare":1,"ownStrength":0,"patients":35.4816,"revenue":{"nhi":0,"selfPay":532224,"total":532224},"fitScore":47.2153712,"light":"red","breakdown":{"tamNormalized":0.00709632,"competitionSaturation":0,"purchasingPower":0.6,"transitAccess":0.4967,"trendMomentum":0.5}}}}</script>
+<script src="assets/app.js"></script>
+</body>
+</html>

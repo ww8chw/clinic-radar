@@ -1,0 +1,17 @@
+body { font-family: -apple-system, "PingFang TC", sans-serif; margin: 0; padding: 0; color: #1a1a1a; }
+header { background: #0f172a; color: #fff; padding: 1.5rem 2rem; }
+header h1 { margin: 0; font-size: 1.5rem; }
+header .meta { margin: .25rem 0 0; opacity: .8; }
+section { padding: 1.5rem 2rem; border-bottom: 1px solid #e5e7eb; }
+section h2 { margin: 0 0 1rem; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr)); gap: 1rem; }
+.card { padding: 1rem; border-radius: 8px; color: #fff; }
+.card .name { font-size: .9rem; opacity: .9; }
+.card .score { font-size: 2.5rem; font-weight: 700; }
+.card .rev { font-size: .9rem; opacity: .9; }
+.light-green  { background: #16a34a; }
+.light-yellow { background: #ca8a04; }
+.light-red    { background: #dc2626; }
+details { margin: .5rem 0; }
+pre { background: #f3f4f6; padding: 1rem; overflow: auto; font-size: .85rem; }
+footer { padding: 1rem 2rem; font-size: .85rem; color: #6b7280; }
