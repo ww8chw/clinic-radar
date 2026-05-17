@@ -46,12 +46,21 @@ const sections = [
   `return {
   runPipeline, buildHistory, competitorsFor, aggregatePopulation, SPEC_RADII,
   quarterlyTam, quarterlyRevenue, expectedMarketShare, competitorStrength, fitScore, lightFromScore,
+  haversineKm, withinRadius,
   parseMoiPopulation, aggregateByAgeBuckets,
   parseNhiFacilities, hasSpecialty,
   parseNhiClaims, aggregateQuarter,
   parseGooglePlaces, mergeWithNhi,
   parseTycgBirths, quarterBirths,
   parseAirportMrt, quarterStationFlow,
+  parseTelecom, aggregateByRadius,
+  parseMoeSchools, countByLevel,
+  parseElderlyFacilities, totalBedsByDistrict,
+  parseMoiRealestate, medianUnitPrice,
+  parseTycgInvoice, quarterInvoiceTotals,
+  parseMolLabor, latestInsured,
+  parseDgbasIncome, latestForCity,
+  parseMoeaHwaYa, totalEmployees,
   isInQuarter, Q_MONTHS,
 };`
 ];

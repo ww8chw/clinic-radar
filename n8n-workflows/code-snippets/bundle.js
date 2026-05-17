@@ -199,6 +199,45 @@ function quarterStationFlow(rows, station, quarterTag) {
 }
 
 
+// === scrapers/dgbas_income ===
+function parseDgbasIncome(csvText) {
+  const records = parse(csvText, { columns: true, skip_empty_lines: true });
+  return records.map(r => ({
+    year: Number(r['年度']),
+    city: r['縣市'],
+    avgHouseholdDisposable: Number(r['平均每戶可支配所得']),
+    avgPerCapitaDisposable: Number(r['平均每人可支配所得']),
+    medicalShareOfSpending: Number(r['醫療保健支出占比']),
+  }));
+}
+function latestForCity(rows, city) {
+  const filtered = rows.filter(r => r.city === city);
+  if (filtered.length === 0) return null;
+  return filtered.reduce((a, b) => (a.year > b.year ? a : b));
+}
+
+
+// === scrapers/elderly_facilities ===
+function parseElderlyFacilities(csvText) {
+  const records = parse(csvText, { columns: true, skip_empty_lines: true });
+  return records.map(r => ({
+    name: r['機構名稱'],
+    facilityType: r['機構類型'],
+    city: r['縣市'],
+    district: r['鄉鎮市區'],
+    address: r['地址'],
+    beds: Number(r['核定床數'] || 0),
+    lat: Number(r['緯度']),
+    lng: Number(r['經度']),
+  }));
+}
+function totalBedsByDistrict(rows, district) {
+  return rows
+    .filter(r => r.district === district)
+    .reduce((s, r) => s + r.beds, 0);
+}
+
+
 // === scrapers/google_places ===
 function parseGooglePlaces(jsonText) {
   const data = typeof jsonText === 'string' ? JSON.parse(jsonText) : jsonText;
@@ -235,6 +274,44 @@ function mergeWithNhi(places, nhiRows) {
 }
 
 
+// === scrapers/moe_schools ===
+function parseMoeSchools(csvText) {
+  const records = parse(csvText, { columns: true, skip_empty_lines: true });
+  return records.map(r => ({
+    name: r['學校名稱'],
+    level: r['等級別'],
+    city: r['縣市'],
+    district: r['鄉鎮市區'],
+    address: r['地址'],
+    lat: Number(r['緯度']),
+    lng: Number(r['經度']),
+  }));
+}
+function countByLevel(schools) {
+  const out = {};
+  for (const s of schools) out[s.level] = (out[s.level] ?? 0) + 1;
+  return out;
+}
+
+
+// === scrapers/moea_hwa_ya ===
+function parseMoeaHwaYa(csvText) {
+  const records = parse(csvText, { columns: true, skip_empty_lines: true });
+  return records.map(r => ({
+    company: r['廠商名稱'],
+    park: r['進駐園區'],
+    employees: Number(r['員工數'] || 0),
+    industry: r['行業別'],
+    address: r['地址'],
+    lat: Number(r['緯度']),
+    lng: Number(r['經度']),
+  }));
+}
+function totalEmployees(rows) {
+  return rows.reduce((s, r) => s + r.employees, 0);
+}
+
+
 // === scrapers/moi_population ===
 
 const AGE_COLS = ['0-4歲','5-9歲','10-14歲','15-19歲','20-24歲','25-29歲','30-34歲','35-39歲','40-44歲','45-49歲','50-54歲','55-59歲','60-64歲','65-69歲','70-74歲','75-79歲','80-84歲','85-89歲','90-94歲','95-99歲','100歲以上'];
@@ -268,6 +345,54 @@ function aggregateByAgeBuckets(row) {
     out[bucket] = cols.reduce((sum, c) => sum + (row.ageColumns[c] ?? 0), 0);
   }
   return out;
+}
+
+
+// === scrapers/moi_realestate ===
+function parseMoiRealestate(csvText) {
+  const records = parse(csvText, { columns: true, skip_empty_lines: true });
+  return records.map(r => ({
+    quarterTag: r['交易年季'],
+    city: r['縣市'],
+    district: r['鄉鎮市區'],
+    village: r['村里'],
+    buildingType: r['建物型態'],
+    totalPrice: Number(r['總價元']),
+    unitPricePerSqm: Number(r['單價元平方公尺']),
+    transferSqm: Number(r['建物移轉總面積平方公尺']),
+    ageYears: Number(r['屋齡'] || 0),
+  }));
+}
+
+function median(nums) {
+  if (nums.length === 0) return 0;
+  const s = [...nums].sort((a, b) => a - b);
+  const m = Math.floor(s.length / 2);
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+}
+function medianUnitPrice(rows, { village, quarterTag } = {}) {
+  const filtered = rows.filter(r =>
+    (village ? r.village === village : true) &&
+    (quarterTag ? r.quarterTag === quarterTag : true));
+  return median(filtered.map(r => r.unitPricePerSqm));
+}
+
+
+// === scrapers/mol_labor ===
+function parseMolLabor(csvText) {
+  const records = parse(csvText, { columns: true, skip_empty_lines: true });
+  return records.map(r => ({
+    yearMonth: r['統計年月'],
+    city: r['縣市'],
+    district: r['鄉鎮市區'],
+    insured: Number(r['投保人數']),
+  }));
+}
+function latestInsured(rows, district) {
+  const filtered = rows.filter(r => r.district === district);
+  if (filtered.length === 0) return 0;
+  const latest = filtered.reduce((a, b) => (a.yearMonth > b.yearMonth ? a : b));
+  return latest.insured;
 }
 
 
@@ -321,6 +446,31 @@ function hasSpecialty(facility, specialty) {
 }
 
 
+// === scrapers/telecom ===
+function parseTelecom(csvText) {
+  const records = parse(csvText, { columns: true, skip_empty_lines: true });
+  return records.map(r => ({
+    lng: Number(r['網格中心經度']),
+    lat: Number(r['網格中心緯度']),
+    dayType: r['日期類別'],
+    hour: Number(r['小時']),
+    ageBand: r['年齡層'],
+    gender: r['性別'],
+    count: Number(r['人次']),
+  }));
+}
+function aggregateByRadius(rows, center, radiusKm) {
+  const inside = rows.filter(r => haversineKm(center, { lat: r.lat, lng: r.lng }) <= radiusKm);
+  let total = 0, weekday = 0, weekend = 0;
+  for (const r of inside) {
+    total += r.count;
+    if (r.dayType === '平日') weekday += r.count;
+    else if (r.dayType === '假日') weekend += r.count;
+  }
+  return { total, weekday, weekend };
+}
+
+
 // === scrapers/tycg_births ===
 function parseTycgBirths(csvText) {
   const records = parse(csvText, { columns: true, skip_empty_lines: true });
@@ -334,6 +484,36 @@ function quarterBirths(rows, district, quarterTag) {
   return rows
     .filter(r => r.district === district && isInQuarter(r.yearMonth, quarterTag))
     .reduce((s, r) => s + r.births, 0);
+}
+
+
+// === scrapers/tycg_invoice ===
+function parseTycgInvoice(csvText) {
+  const records = parse(csvText, { columns: true, skip_empty_lines: true });
+  return records.map(r => ({
+    yearMonth: r['年月'],
+    city: r['縣市'],
+    district: r['鄉鎮市區'],
+    businesses: Number(r['營業家數']),
+    salesTwd: Number(r['銷售額']),
+    invoiceCount: Number(r['電子發票開立張數']),
+  }));
+}
+function quarterInvoiceTotals(rows, district, quarterTag) {
+  const filtered = rows.filter(r => r.district === district && isInQuarter(r.yearMonth, quarterTag));
+  let salesTwd = 0, invoiceCount = 0;
+  let businesses = 0, sampledMonths = 0;
+  for (const r of filtered) {
+    salesTwd += r.salesTwd;
+    invoiceCount += r.invoiceCount;
+    businesses += r.businesses;
+    sampledMonths += 1;
+  }
+  return {
+    salesTwd,
+    invoiceCount,
+    avgMonthlyBusinesses: sampledMonths ? businesses / sampledMonths : 0,
+  };
 }
 
 
@@ -452,11 +632,20 @@ function buildHistory(snapshots) {
 return {
   runPipeline, buildHistory, competitorsFor, aggregatePopulation, SPEC_RADII,
   quarterlyTam, quarterlyRevenue, expectedMarketShare, competitorStrength, fitScore, lightFromScore,
+  haversineKm, withinRadius,
   parseMoiPopulation, aggregateByAgeBuckets,
   parseNhiFacilities, hasSpecialty,
   parseNhiClaims, aggregateQuarter,
   parseGooglePlaces, mergeWithNhi,
   parseTycgBirths, quarterBirths,
   parseAirportMrt, quarterStationFlow,
+  parseTelecom, aggregateByRadius,
+  parseMoeSchools, countByLevel,
+  parseElderlyFacilities, totalBedsByDistrict,
+  parseMoiRealestate, medianUnitPrice,
+  parseTycgInvoice, quarterInvoiceTotals,
+  parseMolLabor, latestInsured,
+  parseDgbasIncome, latestForCity,
+  parseMoeaHwaYa, totalEmployees,
   isInQuarter, Q_MONTHS,
 };

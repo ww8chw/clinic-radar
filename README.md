@@ -56,7 +56,15 @@ src/
 │   ├── nhi_claims.js
 │   ├── google_places.js
 │   ├── tycg_births.js
-│   └── airport_mrt.js
+│   ├── airport_mrt.js
+│   ├── telecom.js
+│   ├── moe_schools.js
+│   ├── elderly_facilities.js
+│   ├── moi_realestate.js
+│   ├── tycg_invoice.js
+│   ├── mol_labor.js
+│   ├── dgbas_income.js
+│   └── moea_hwa_ya.js
 ├── pipeline/
 │   ├── derive.js        # 半徑篩選、人口聚合
 │   ├── run.js           # runPipeline orchestrator
@@ -112,7 +120,7 @@ scripts/
 | 0 Foundation | ✅ |
 | 1 Calculators (4) | ✅ |
 | 2 Scrapers — core 6 | ✅ |
-| 2.7 Scrapers — secondary 7 | ⏳ deferred |
+| 2.7 Scrapers — secondary 7 | ✅ (parsers + tests done; not yet wired into pipeline) |
 | 3 Pipeline + Renderer + History | ✅ |
-| 4 n8n + GitHub Pages | ⏳ user action |
-| 5 Alert / Telecom / Docs / E2E | partial (docs + workflows written) |
+| 4 n8n + GitHub Pages | ⏳ user action (workflow JSON ready) |
+| 5 Alert / Telecom / Docs / E2E | ✅ workflows + scrapers + docs done; live E2E needs Phase 4 |

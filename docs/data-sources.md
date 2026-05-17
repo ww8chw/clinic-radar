@@ -15,19 +15,19 @@
 
 **預估 Google API 季成本**：~NT$130（單一目標點，月成本均攤）。
 
-### 待補（Phase 2.7 延後實作）
+### 加值資料源（已實作 scraper，pipeline 目前用預設值）
 
-下列七個 scraper 為加值資料源，pipeline 在缺資料時用預設值替代，**不會阻塞** dashboard 運作：
+下列七個 scraper 已實作 + 單測，但尚未在 pipeline 中接入（pipeline 缺資料時自動用 `constants.js` 的預設值）：
 
-| # | 資料源 | 用途 |
-|---|--------|------|
-| 7  | 教育部學校基本資料 | 周邊國中小／高中位置（兒科市場） |
-| 8  | 衛福部長照機構名錄 | 65+ 需求 proxy |
-| 9  | 內政部不動產實價登錄 | 樂善里成交價／租金（購買力） |
-| 10 | 財政部財政資料中心：龜山區發票統計 | 區域商業動能背景 |
-| 11 | 勞保局：勞保投保人數（行政區別） | 上班族口袋 |
-| 12 | 行政院主計處：家庭收支調查 | 平均所得校準 |
-| 13 | 工業局：華亞園區廠商員工數 | 健檢市場大型雇主 |
+| # | 資料源 | 用途 | scraper |
+|---|--------|------|---------|
+| 7  | 教育部學校基本資料 | 周邊國中小／高中位置 | `src/scrapers/moe_schools.js` |
+| 8  | 衛福部長照機構名錄 | 65+ 需求 proxy | `src/scrapers/elderly_facilities.js` |
+| 9  | 內政部不動產實價登錄 | 樂善里成交價／租金 | `src/scrapers/moi_realestate.js` |
+| 10 | 財政部財政資料中心：龜山區發票統計 | 區域商業動能背景 | `src/scrapers/tycg_invoice.js` |
+| 11 | 勞保局：勞保投保人數（行政區別） | 上班族口袋 | `src/scrapers/mol_labor.js` |
+| 12 | 行政院主計處：家庭收支調查 | 平均所得校準 → `highIncomeRatio` | `src/scrapers/dgbas_income.js` |
+| 13 | 工業局：華亞園區廠商員工數 | 健檢市場大型雇主 | `src/scrapers/moea_hwa_ya.js` |
 
 ## B. 一次性人工匯入
 
